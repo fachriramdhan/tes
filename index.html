@@ -1,0 +1,590 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.wrap{padding:1rem 0}
+.prog-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:5px}
+.prog-bar{background:var(--color-background-secondary);border-radius:20px;height:5px;margin-bottom:1.5rem;overflow:hidden}
+.prog-fill{height:100%;background:#1D9E75;border-radius:20px;transition:width .4s}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:10px;overflow:hidden}
+.card-head{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer}
+.card-head:hover{background:var(--color-background-secondary)}
+.num{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0}
+.n-idle{background:var(--color-background-secondary);color:var(--color-text-tertiary);border:0.5px solid var(--color-border-secondary)}
+.n-active{background:#EEEDFE;color:#3C3489}
+.n-done{background:#E1F5EE;color:#0F6E56}
+.card-title{flex:1;font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.badge{font-size:11px;padding:2px 8px;border-radius:4px;font-weight:500}
+.b-idle{background:var(--color-background-secondary);color:var(--color-text-tertiary)}
+.b-active{background:#EEEDFE;color:#3C3489}
+.b-done{background:#E1F5EE;color:#0F6E56}
+.body{display:none;padding:4px 16px 16px;border-top:0.5px solid var(--color-border-tertiary)}
+.body.open{display:block}
+.row{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.row:last-child{border-bottom:none}
+.rn{min-width:18px;height:18px;border-radius:50%;background:var(--color-background-secondary);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--color-text-secondary);margin-top:2px;flex-shrink:0}
+.rt p{font-size:13px;color:var(--color-text-primary);line-height:1.6;margin-bottom:2px}
+.rt .n{font-size:12px;color:var(--color-text-secondary);line-height:1.5}
+.code{background:var(--color-background-tertiary);border:0.5px solid var(--color-border-tertiary);border-radius:6px;padding:10px 12px;font-family:var(--font-mono);font-size:11.5px;color:var(--color-text-primary);white-space:pre;overflow-x:auto;line-height:1.75;margin:6px 0}
+.tip{background:#FAEEDA;border-radius:6px;padding:8px 12px;font-size:12px;color:#633806;margin:7px 0;border-left:2px solid #EF9F27}
+.info{background:#E6F1FB;border-radius:6px;padding:8px 12px;font-size:12px;color:#0C447C;margin:7px 0;border-left:2px solid #378ADD}
+.ok{background:#E1F5EE;border-radius:6px;padding:8px 12px;font-size:12px;color:#085041;margin:7px 0;border-left:2px solid #1D9E75}
+.ftree{background:var(--color-background-tertiary);border:0.5px solid var(--color-border-tertiary);border-radius:6px;padding:10px 14px;font-family:var(--font-mono);font-size:12px;line-height:2;margin:8px 0}
+.tf{color:#185FA5}.tn{color:#0F6E56}.tnew{color:#854F0B;font-weight:500}
+.btn-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+button{font-size:12px;padding:5px 14px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-secondary);cursor:pointer}
+button:hover{background:var(--color-background-secondary)}
+.btn-g{background:#E1F5EE;color:#085041;border-color:#5DCAA5}
+.btn-g:hover{background:#9FE1CB}
+.layer-row{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+.layer{border-radius:var(--border-radius-md);padding:8px 12px;font-size:12px;flex:1;min-width:120px}
+.l1{background:#EEEDFE;color:#3C3489;border:0.5px solid #AFA9EC}
+.l2{background:#E1F5EE;color:#085041;border:0.5px solid #5DCAA5}
+.l3{background:#E6F1FB;color:#0C447C;border:0.5px solid #85B7EB}
+.l4{background:#FAEEDA;color:#633806;border:0.5px solid #EF9F27}
+.layer strong{display:block;font-size:11px;font-weight:500;margin-bottom:3px;opacity:.7;text-transform:uppercase;letter-spacing:.4px}
+</style>
+
+<div class="wrap">
+<div class="prog-label" id="pl">Langkah 0 dari 9 selesai</div>
+<div class="prog-bar"><div class="prog-fill" id="pf" style="width:0%"></div></div>
+
+<!-- LAYER OVERVIEW -->
+<div style="margin-bottom:1.5rem">
+  <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:8px;font-weight:500;text-transform:uppercase;letter-spacing:.5px">Struktur Clean Architecture</div>
+  <div class="layer-row">
+    <div class="layer l1"><strong>Domain</strong>Entities, Interfaces</div>
+    <div class="layer l2"><strong>Application</strong>Services, DTOs</div>
+    <div class="layer l3"><strong>Infrastructure</strong>EF Core, Repository</div>
+    <div class="layer l4"><strong>Web (MVC)</strong>Controllers, Views</div>
+  </div>
+  <div style="font-size:11px;color:var(--color-text-secondary);margin-top:4px">Dependency: Web → Application → Domain ← Infrastructure</div>
+</div>
+
+<!-- STEP 1 -->
+<div class="card" id="c1">
+  <div class="card-head" onclick="tog(1)">
+    <div class="num n-active" id="n1">1</div>
+    <span class="card-title">Buat Solution dengan 4 Project</span>
+    <span class="badge b-active" id="b1">Mulai di sini</span>
+  </div>
+  <div class="body open" id="bd1">
+    <div class="info">Kita buat 1 Solution berisi 4 project terpisah sesuai layer Clean Architecture.</div>
+    <div class="row"><div class="rn">1</div><div class="rt"><p>Buka Visual Studio → <strong>Create a new project</strong> → pilih <strong>Blank Solution</strong> → nama: <code>NasabahApp</code> → Create</p></div></div>
+    <div class="row"><div class="rn">2</div><div class="rt">
+      <p>Klik kanan <strong>Solution 'NasabahApp'</strong> → <strong>Add → New Project</strong>, lakukan 4x untuk project berikut:</p>
+      <div class="code">Project 1: NasabahApp.Domain       → Class Library (.NET 8)
+Project 2: NasabahApp.Application   → Class Library (.NET 8)
+Project 3: NasabahApp.Infrastructure → Class Library (.NET 8)
+Project 4: NasabahApp.Web           → ASP.NET Core Web App (MVC)</div>
+    </div></div>
+    <div class="row"><div class="rn">3</div><div class="rt">
+      <p>Atur referensi antar project (klik kanan project → <strong>Add → Project Reference</strong>):</p>
+      <div class="code">Application   → referensi ke: Domain
+Infrastructure → referensi ke: Application
+Web           → referensi ke: Application + Infrastructure</div>
+    </div></div>
+    <div class="btn-row"><button class="btn-g" onclick="done(1)">Selesai, solution siap ✓</button></div>
+  </div>
+</div>
+
+<!-- STEP 2 -->
+<div class="card" id="c2">
+  <div class="card-head" onclick="tog(2)">
+    <div class="num n-idle" id="n2">2</div>
+    <span class="card-title">Install NuGet Packages</span>
+    <span class="badge b-idle" id="b2">Menunggu</span>
+  </div>
+  <div class="body" id="bd2">
+    <div class="info">Klik kanan project yang disebutkan → Manage NuGet Packages → Browse → cari nama package → Install.</div>
+    <div class="row"><div class="rn">A</div><div class="rt">
+      <p>Di project <strong>Infrastructure</strong>, install 3 package ini:</p>
+      <div class="code">Microsoft.EntityFrameworkCore.SqlServer   (versi 8.x)
+Microsoft.EntityFrameworkCore.Tools      (versi 8.x)
+Microsoft.EntityFrameworkCore.Design     (versi 8.x)</div>
+    </div></div>
+    <div class="row"><div class="rn">B</div><div class="rt">
+      <p>Di project <strong>Web</strong>, install:</p>
+      <div class="code">Microsoft.EntityFrameworkCore.Design     (versi 8.x)</div>
+    </div></div>
+    <div class="tip">Pastikan versi semua EF Core package sama (misal semua 8.0.x). Beda versi bisa error.</div>
+    <div class="btn-row"><button class="btn-g" onclick="done(2)">Package terinstall ✓</button></div>
+  </div>
+</div>
+
+<!-- STEP 3 -->
+<div class="card" id="c3">
+  <div class="card-head" onclick="tog(3)">
+    <div class="num n-idle" id="n3">3</div>
+    <span class="card-title">Domain Layer — Entity & Interface</span>
+    <span class="badge b-idle" id="b3">Menunggu</span>
+  </div>
+  <div class="body" id="bd3">
+    <div class="info">Project: <strong>NasabahApp.Domain</strong> — Inti dari seluruh aplikasi. Tidak boleh bergantung ke project manapun.</div>
+    <div class="row"><div class="rn">1</div><div class="rt">
+      <p>Buat folder <code>Entities</code> di dalam project Domain. Di dalamnya buat file <strong>Nasabah.cs</strong>:</p>
+      <div class="code">namespace NasabahApp.Domain.Entities;
+
+public class Nasabah
+{
+    public int Id { get; set; }
+    public string Nama { get; set; } = string.Empty;
+    public string NoRekening { get; set; } = string.Empty;
+    public decimal Saldo { get; set; }
+    public DateTime TanggalDaftar { get; set; } = DateTime.Now;
+}</div>
+    </div></div>
+    <div class="row"><div class="rn">2</div><div class="rt">
+      <p>Buat folder <code>Interfaces</code>. Di dalamnya buat file <strong>INasabahRepository.cs</strong>:</p>
+      <div class="code">namespace NasabahApp.Domain.Interfaces;
+
+public interface INasabahRepository
+{
+    Task&lt;IEnumerable&lt;Nasabah&gt;&gt; GetAllAsync();
+    Task&lt;Nasabah?&gt; GetByIdAsync(int id);
+    Task AddAsync(Nasabah nasabah);
+    Task DeleteAsync(int id);
+}</div>
+    </div></div>
+    <div class="ftree"><span class="tf">NasabahApp.Domain/</span>
+├── <span class="tn">Entities/</span>
+│   └── <span class="tnew">Nasabah.cs</span>
+└── <span class="tn">Interfaces/</span>
+    └── <span class="tnew">INasabahRepository.cs</span></div>
+    <div class="btn-row"><button class="btn-g" onclick="done(3)">Domain selesai ✓</button></div>
+  </div>
+</div>
+
+<!-- STEP 4 -->
+<div class="card" id="c4">
+  <div class="card-head" onclick="tog(4)">
+    <div class="num n-idle" id="n4">4</div>
+    <span class="card-title">Application Layer — DTOs & Service</span>
+    <span class="badge b-idle" id="b4">Menunggu</span>
+  </div>
+  <div class="body" id="bd4">
+    <div class="info">Project: <strong>NasabahApp.Application</strong> — Logika bisnis. Tidak tahu database, tidak tahu UI.</div>
+    <div class="row"><div class="rn">1</div><div class="rt">
+      <p>Buat folder <code>DTOs</code>. Buat file <strong>NasabahDto.cs</strong>:</p>
+      <div class="code">namespace NasabahApp.Application.DTOs;
+
+public class NasabahDto
+{
+    public int Id { get; set; }
+    public string Nama { get; set; } = string.Empty;
+    public string NoRekening { get; set; } = string.Empty;
+    public decimal Saldo { get; set; }
+    public DateTime TanggalDaftar { get; set; }
+}
+
+public class CreateNasabahDto
+{
+    public string Nama { get; set; } = string.Empty;
+    public string NoRekening { get; set; } = string.Empty;
+    public decimal Saldo { get; set; }
+}</div>
+    </div></div>
+    <div class="row"><div class="rn">2</div><div class="rt">
+      <p>Buat folder <code>Services</code>. Buat file <strong>NasabahService.cs</strong>:</p>
+      <div class="code">using NasabahApp.Application.DTOs;
+using NasabahApp.Domain.Entities;
+using NasabahApp.Domain.Interfaces;
+
+namespace NasabahApp.Application.Services;
+
+public class NasabahService
+{
+    private readonly INasabahRepository _repo;
+
+    public NasabahService(INasabahRepository repo)
+    {
+        _repo = repo;
+    }
+
+    public async Task&lt;IEnumerable&lt;NasabahDto&gt;&gt; GetAllAsync()
+    {
+        var list = await _repo.GetAllAsync();
+        return list.Select(n =&gt; new NasabahDto
+        {
+            Id = n.Id, Nama = n.Nama,
+            NoRekening = n.NoRekening,
+            Saldo = n.Saldo,
+            TanggalDaftar = n.TanggalDaftar
+        });
+    }
+
+    public async Task AddAsync(CreateNasabahDto dto)
+    {
+        var nasabah = new Nasabah
+        {
+            Nama = dto.Nama,
+            NoRekening = dto.NoRekening,
+            Saldo = dto.Saldo
+        };
+        await _repo.AddAsync(nasabah);
+    }
+
+    public async Task DeleteAsync(int id)
+        =&gt; await _repo.DeleteAsync(id);
+}</div>
+    </div></div>
+    <div class="btn-row"><button class="btn-g" onclick="done(4)">Application selesai ✓</button></div>
+  </div>
+</div>
+
+<!-- STEP 5 -->
+<div class="card" id="c5">
+  <div class="card-head" onclick="tog(5)">
+    <div class="num n-idle" id="n5">5</div>
+    <span class="card-title">Infrastructure Layer — EF Core & Repository</span>
+    <span class="badge b-idle" id="b5">Menunggu</span>
+  </div>
+  <div class="body" id="bd5">
+    <div class="info">Project: <strong>NasabahApp.Infrastructure</strong> — Implementasi database. Tahu EF Core, tapi tidak dikenal oleh Domain/Application.</div>
+    <div class="row"><div class="rn">1</div><div class="rt">
+      <p>Buat folder <code>Data</code>. Buat file <strong>AppDbContext.cs</strong>:</p>
+      <div class="code">using Microsoft.EntityFrameworkCore;
+using NasabahApp.Domain.Entities;
+
+namespace NasabahApp.Infrastructure.Data;
+
+public class AppDbContext : DbContext
+{
+    public AppDbContext(DbContextOptions&lt;AppDbContext&gt; options)
+        : base(options) { }
+
+    public DbSet&lt;Nasabah&gt; Nasabahs { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder mb)
+    {
+        mb.Entity&lt;Nasabah&gt;(e =&gt; {
+            e.HasKey(n =&gt; n.Id);
+            e.Property(n =&gt; n.Nama).IsRequired().HasMaxLength(100);
+            e.Property(n =&gt; n.NoRekening).IsRequired().HasMaxLength(20);
+            e.HasIndex(n =&gt; n.NoRekening).IsUnique();
+            e.Property(n =&gt; n.Saldo).HasColumnType("decimal(18,2)");
+        });
+    }
+}</div>
+    </div></div>
+    <div class="row"><div class="rn">2</div><div class="rt">
+      <p>Buat folder <code>Repositories</code>. Buat file <strong>NasabahRepository.cs</strong>:</p>
+      <div class="code">using Microsoft.EntityFrameworkCore;
+using NasabahApp.Domain.Entities;
+using NasabahApp.Domain.Interfaces;
+using NasabahApp.Infrastructure.Data;
+
+namespace NasabahApp.Infrastructure.Repositories;
+
+public class NasabahRepository : INasabahRepository
+{
+    private readonly AppDbContext _ctx;
+
+    public NasabahRepository(AppDbContext ctx)
+    {
+        _ctx = ctx;
+    }
+
+    public async Task&lt;IEnumerable&lt;Nasabah&gt;&gt; GetAllAsync()
+        =&gt; await _ctx.Nasabahs.OrderBy(n =&gt; n.Id).ToListAsync();
+
+    public async Task&lt;Nasabah?&gt; GetByIdAsync(int id)
+        =&gt; await _ctx.Nasabahs.FindAsync(id);
+
+    public async Task AddAsync(Nasabah n)
+    {
+        _ctx.Nasabahs.Add(n);
+        await _ctx.SaveChangesAsync();
+    }
+
+    public async Task DeleteAsync(int id)
+    {
+        var n = await _ctx.Nasabahs.FindAsync(id);
+        if (n != null)
+        {
+            _ctx.Nasabahs.Remove(n);
+            await _ctx.SaveChangesAsync();
+        }
+    }
+}</div>
+    </div></div>
+    <div class="btn-row"><button class="btn-g" onclick="done(5)">Infrastructure selesai ✓</button></div>
+  </div>
+</div>
+
+<!-- STEP 6 -->
+<div class="card" id="c6">
+  <div class="card-head" onclick="tog(6)">
+    <div class="num n-idle" id="n6">6</div>
+    <span class="card-title">Web Layer — Program.cs & appsettings.json</span>
+    <span class="badge b-idle" id="b6">Menunggu</span>
+  </div>
+  <div class="body" id="bd6">
+    <div class="info">Project: <strong>NasabahApp.Web</strong> — Konfigurasi DI Container dan connection string.</div>
+    <div class="row"><div class="rn">1</div><div class="rt">
+      <p>Buka <strong>appsettings.json</strong> (sudah ada), tambahkan connection string:</p>
+      <div class="code">{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=.\\SQLEXPRESS;Database=NasabahDB;Integrated Security=True;TrustServerCertificate=True;"
+  },
+  "Logging": { ... }
+}</div>
+      <div class="tip">Ganti <code>.\SQLEXPRESS</code> sesuai nama server SSMS kamu.</div>
+    </div></div>
+    <div class="row"><div class="rn">2</div><div class="rt">
+      <p>Buka <strong>Program.cs</strong>, ganti seluruh isinya:</p>
+      <div class="code">using Microsoft.EntityFrameworkCore;
+using NasabahApp.Application.Services;
+using NasabahApp.Domain.Interfaces;
+using NasabahApp.Infrastructure.Data;
+using NasabahApp.Infrastructure.Repositories;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddControllersWithViews();
+
+builder.Services.AddDbContext&lt;AppDbContext&gt;(opt =&gt;
+    opt.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddScoped&lt;INasabahRepository, NasabahRepository&gt;();
+builder.Services.AddScoped&lt;NasabahService&gt;();
+
+var app = builder.Build();
+
+app.UseHttpsRedirection();
+app.UseStaticFiles();
+app.UseRouting();
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Nasabah}/{action=Index}/{id?}");
+
+app.Run();</div>
+    </div></div>
+    <div class="btn-row"><button class="btn-g" onclick="done(6)">Web config selesai ✓</button></div>
+  </div>
+</div>
+
+<!-- STEP 7 -->
+<div class="card" id="c7">
+  <div class="card-head" onclick="tog(7)">
+    <div class="num n-idle" id="n7">7</div>
+    <span class="card-title">Web Layer — Controller</span>
+    <span class="badge b-idle" id="b7">Menunggu</span>
+  </div>
+  <div class="body" id="bd7">
+    <div class="info">Di folder <code>Controllers</code> (sudah ada), buat file <strong>NasabahController.cs</strong>.</div>
+    <div class="row"><div class="rn">1</div><div class="rt">
+      <p>Buat file <strong>NasabahController.cs</strong> di folder <code>Controllers</code>:</p>
+      <div class="code">using Microsoft.AspNetCore.Mvc;
+using NasabahApp.Application.DTOs;
+using NasabahApp.Application.Services;
+
+namespace NasabahApp.Web.Controllers;
+
+public class NasabahController : Controller
+{
+    private readonly NasabahService _svc;
+
+    public NasabahController(NasabahService svc)
+    {
+        _svc = svc;
+    }
+
+    public async Task&lt;IActionResult&gt; Index()
+    {
+        var list = await _svc.GetAllAsync();
+        return View(list);
+    }
+
+    public IActionResult Create()
+        =&gt; View();
+
+    [HttpPost]
+    public async Task&lt;IActionResult&gt; Create(CreateNasabahDto dto)
+    {
+        if (!ModelState.IsValid) return View(dto);
+        await _svc.AddAsync(dto);
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    public async Task&lt;IActionResult&gt; Delete(int id)
+    {
+        await _svc.DeleteAsync(id);
+        return RedirectToAction(nameof(Index));
+    }
+}</div>
+    </div></div>
+    <div class="btn-row"><button class="btn-g" onclick="done(7)">Controller selesai ✓</button></div>
+  </div>
+</div>
+
+<!-- STEP 8 -->
+<div class="card" id="c8">
+  <div class="card-head" onclick="tog(8)">
+    <div class="num n-idle" id="n8">8</div>
+    <span class="card-title">Web Layer — Views (Razor + Bootstrap)</span>
+    <span class="badge b-idle" id="b8">Menunggu</span>
+  </div>
+  <div class="body" id="bd8">
+    <div class="info">Di folder <code>Views</code>, buat subfolder <code>Nasabah</code>. Di dalamnya buat 2 file Razor.</div>
+    <div class="row"><div class="rn">1</div><div class="rt">
+      <p>Buat <strong>Views/Nasabah/Index.cshtml</strong>:</p>
+      <div class="code">@model IEnumerable&lt;NasabahApp.Application.DTOs.NasabahDto&gt;
+@{ViewData["Title"] = "Data Nasabah";}
+
+&lt;div class="container mt-4"&gt;
+  &lt;div class="d-flex justify-content-between align-items-center mb-3"&gt;
+    &lt;h4 class="mb-0"&gt;Data Nasabah&lt;/h4&gt;
+    &lt;a asp-action="Create" class="btn btn-primary"&gt;+ Tambah Nasabah&lt;/a&gt;
+  &lt;/div&gt;
+
+  &lt;div class="card shadow-sm"&gt;
+    &lt;div class="card-body p-0"&gt;
+      &lt;table class="table table-hover mb-0"&gt;
+        &lt;thead class="table-light"&gt;
+          &lt;tr&gt;
+            &lt;th&gt;ID&lt;/th&gt;&lt;th&gt;Nama&lt;/th&gt;
+            &lt;th&gt;No Rekening&lt;/th&gt;&lt;th&gt;Saldo&lt;/th&gt;
+            &lt;th&gt;Tgl Daftar&lt;/th&gt;&lt;th&gt;Aksi&lt;/th&gt;
+          &lt;/tr&gt;
+        &lt;/thead&gt;
+        &lt;tbody&gt;
+        @foreach (var n in Model)
+        {
+          &lt;tr&gt;
+            &lt;td&gt;@n.Id&lt;/td&gt;
+            &lt;td&gt;@n.Nama&lt;/td&gt;
+            &lt;td&gt;@n.NoRekening&lt;/td&gt;
+            &lt;td&gt;Rp @n.Saldo.ToString("N0")&lt;/td&gt;
+            &lt;td&gt;@n.TanggalDaftar.ToString("dd MMM yyyy")&lt;/td&gt;
+            &lt;td&gt;
+              &lt;form asp-action="Delete" asp-route-id="@n.Id"
+                    method="post" style="display:inline"
+                    onsubmit="return confirm('Hapus nasabah ini?')"&gt;
+                &lt;button class="btn btn-sm btn-danger"&gt;Hapus&lt;/button&gt;
+              &lt;/form&gt;
+            &lt;/td&gt;
+          &lt;/tr&gt;
+        }
+        @if (!Model.Any())
+        {
+          &lt;tr&gt;&lt;td colspan="6" class="text-center text-muted py-4"&gt;Belum ada data nasabah.&lt;/td&gt;&lt;/tr&gt;
+        }
+        &lt;/tbody&gt;
+      &lt;/table&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</div>
+    </div></div>
+    <div class="row"><div class="rn">2</div><div class="rt">
+      <p>Buat <strong>Views/Nasabah/Create.cshtml</strong>:</p>
+      <div class="code">@model NasabahApp.Application.DTOs.CreateNasabahDto
+@{ViewData["Title"] = "Tambah Nasabah";}
+
+&lt;div class="container mt-4"&gt;
+  &lt;div class="row justify-content-center"&gt;
+    &lt;div class="col-md-6"&gt;
+      &lt;div class="card shadow-sm"&gt;
+        &lt;div class="card-header"&gt;&lt;h5 class="mb-0"&gt;Tambah Nasabah Baru&lt;/h5&gt;&lt;/div&gt;
+        &lt;div class="card-body"&gt;
+          &lt;form asp-action="Create" method="post"&gt;
+            &lt;div class="mb-3"&gt;
+              &lt;label asp-for="Nama" class="form-label"&gt;&lt;/label&gt;
+              &lt;input asp-for="Nama" class="form-control" placeholder="Nama lengkap"/&gt;
+              &lt;span asp-validation-for="Nama" class="text-danger"&gt;&lt;/span&gt;
+            &lt;/div&gt;
+            &lt;div class="mb-3"&gt;
+              &lt;label asp-for="NoRekening" class="form-label"&gt;&lt;/label&gt;
+              &lt;input asp-for="NoRekening" class="form-control" placeholder="Nomor rekening"/&gt;
+            &lt;/div&gt;
+            &lt;div class="mb-4"&gt;
+              &lt;label asp-for="Saldo" class="form-label"&gt;&lt;/label&gt;
+              &lt;input asp-for="Saldo" class="form-control" type="number" placeholder="0"/&gt;
+            &lt;/div&gt;
+            &lt;div class="d-flex gap-2"&gt;
+              &lt;button type="submit" class="btn btn-primary"&gt;Simpan&lt;/button&gt;
+              &lt;a asp-action="Index" class="btn btn-outline-secondary"&gt;Batal&lt;/a&gt;
+            &lt;/div&gt;
+          &lt;/form&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</div>
+    </div></div>
+    <div class="btn-row"><button class="btn-g" onclick="done(8)">Views selesai ✓</button></div>
+  </div>
+</div>
+
+<!-- STEP 9 -->
+<div class="card" id="c9">
+  <div class="card-head" onclick="tog(9)">
+    <div class="num n-idle" id="n9">9</div>
+    <span class="card-title">Migration EF Core & Run Aplikasi</span>
+    <span class="badge b-idle" id="b9">Menunggu</span>
+  </div>
+  <div class="body" id="bd9">
+    <div class="info">Migration = EF Core membuat tabel di database secara otomatis dari kode C# kita.</div>
+    <div class="row"><div class="rn">1</div><div class="rt">
+      <p>Buka <strong>Tools → NuGet Package Manager → Package Manager Console</strong></p>
+      <p class="n">Pastikan "Default project" di dropdown konsol di-set ke <strong>NasabahApp.Infrastructure</strong></p>
+    </div></div>
+    <div class="row"><div class="rn">2</div><div class="rt">
+      <p>Jalankan 2 perintah ini secara berurutan:</p>
+      <div class="code">Add-Migration InitialCreate -StartupProject NasabahApp.Web
+
+Update-Database -StartupProject NasabahApp.Web</div>
+      <div class="ok">Setelah Update-Database berhasil, cek di SSMS: database NasabahDB dan tabel Nasabahs sudah terbuat otomatis!</div>
+    </div></div>
+    <div class="row"><div class="rn">3</div><div class="rt">
+      <p>Tekan <strong>F5</strong> atau klik ▶ Run. Browser otomatis terbuka ke halaman daftar nasabah.</p>
+      <p class="n">Coba tambah beberapa nasabah, lihat daftar, lalu hapus salah satu.</p>
+    </div></div>
+    <div class="ftree"><span class="tf">NasabahApp/ (Solution)</span>
+├── <span class="tf">NasabahApp.Domain/</span>
+│   ├── <span class="tn">Entities/</span> → Nasabah.cs
+│   └── <span class="tn">Interfaces/</span> → INasabahRepository.cs
+├── <span class="tf">NasabahApp.Application/</span>
+│   ├── <span class="tn">DTOs/</span> → NasabahDto.cs
+│   └── <span class="tn">Services/</span> → NasabahService.cs
+├── <span class="tf">NasabahApp.Infrastructure/</span>
+│   ├── <span class="tn">Data/</span> → AppDbContext.cs
+│   ├── <span class="tn">Repositories/</span> → NasabahRepository.cs
+│   └── <span class="tn">Migrations/</span> → (auto-generated)
+└── <span class="tf">NasabahApp.Web/</span>
+    ├── <span class="tn">Controllers/</span> → NasabahController.cs
+    ├── <span class="tn">Views/Nasabah/</span> → Index.cshtml, Create.cshtml
+    ├── appsettings.json
+    └── Program.cs</div>
+    <div class="btn-row"><button class="btn-g" onclick="done(9)">Aplikasi berhasil jalan ✓</button></div>
+  </div>
+</div>
+
+</div>
+<script>
+var doneSet={},total=9;
+function tog(n){
+  var b=document.getElementById('bd'+n);
+  b.classList.toggle('open');
+}
+function done(n){
+  doneSet[n]=1;
+  document.getElementById('n'+n).className='num n-done';
+  document.getElementById('n'+n).textContent='✓';
+  document.getElementById('b'+n).className='badge b-done';
+  document.getElementById('b'+n).textContent='Selesai';
+  document.getElementById('bd'+n).classList.remove('open');
+  var nx=n+1;
+  if(nx<=total){
+    document.getElementById('n'+nx).className='num n-active';
+    document.getElementById('b'+nx).className='badge b-active';
+    document.getElementById('b'+nx).textContent='Giliran kamu';
+    document.getElementById('bd'+nx).classList.add('open');
+  }
+  var c=Object.keys(doneSet).length;
+  document.getElementById('pf').style.width=Math.round(c/total*100)+'%';
+  document.getElementById('pl').textContent='Langkah '+c+' dari '+total+' selesai';
+}
+</script>
